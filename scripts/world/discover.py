@@ -416,12 +416,9 @@ def main() -> None:
     if country.get('tier', 3) == 3 and not args.force:
         sys.exit(f"{args.iso} is tier 3 — out of scope (use --force)")
     sites = yaml.safe_load(SITES.read_text())['sites']
-    # yaml parses unquoted yes/no as booleans — normalise to bool
-    for s in sites:
-        s['robots_ok'] = s['robots_ok'] not in (False, 'no')
-    allowed = {s['domain'] for s in sites if s['robots_ok']}
+    allowed = {s['domain'] for s in sites}
     regional = {s['domain'] for s in sites
-                if s['robots_ok'] and s['regional'] in ('all', args.iso)}
+                if s['regional'] in ('all', args.iso)}
 
     c = db.conn()
 
@@ -544,7 +541,7 @@ def main() -> None:
         # WP REST search for every dish that still needs sources —
         # highest-yield path: exact-dish search on allowlisted domains
         first = [s['domain'] for s in sites
-                 if s['robots_ok'] and s['regional'] == args.iso]
+                 if s['regional'] == args.iso]
         rest = [d2 for d2 in sorted(regional) if d2 not in first]
         domains = (first + rest)
         need = [d for d in top_dishes if len(dish_url[d]) < 2]
