@@ -241,14 +241,14 @@ against everything on `main` at that moment, including world recipes from earlie
 Also dedupe within a country (one recipe per dish).
 
 ### 3.3 Sources, scraping and copyright
-- Obey `robots.txt` (use `urllib.robotparser`). Set a descriptive User-Agent, e.g.
+- Set a descriptive User-Agent, e.g.
   `fifirecipes-research/1.0 (+https://fifi.cooking)`. Wait **≥3 s between requests per
   domain**, never fetch in parallel against the same domain, and stay under ~1,500 fetches/day
   per domain.
 - Cache every fetched page under `world/cache/<domain>/<sha1>.html` and never fetch the same
   URL twice.
 - Skip sites whose Terms of Service forbid automated access. Record the decision per domain
-  in `world/sites.yaml` (`domain, robots_ok, tos_ok, notes, rate_limit_s`).
+  in `world/sites.yaml` (`domain, tos_ok, notes, rate_limit_s`).
 - Prefer pages with **schema.org `Recipe` JSON-LD** (parse with the `recipe-scrapers` Python
   package, falling back to `extruct` / raw JSON-LD). Prefer authentic regional sources
   (national food sites, well-known cooks from that country) over generic aggregators.

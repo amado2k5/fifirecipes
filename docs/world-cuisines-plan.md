@@ -22,7 +22,7 @@ Drafted 2026-10-03 against `main @ f3fa9626` (1,881 recipes, chapters 1–10, 24
 ### Phases
 
 0. **Decisions + pilot.** Settle the open questions below, then run the whole pipeline end to end on **3 pilot countries** (e.g. Morocco, Japan, Mexico) before scaling.
-1. **Source discovery.** For each country, build a ranked list of up to 100 well-known dishes from reference lists (Wikipedia "List of X dishes", national cuisine articles). Then find, per dish, 1–3 recipe pages from reputable sites that publish schema.org `Recipe` JSON-LD. Output `world/sources/<iso2>.yaml` plus a global `world/sites.yaml` (allowed domains, robots.txt status, rate limit).
+1. **Source discovery.** For each country, build a ranked list of up to 100 well-known dishes from reference lists (Wikipedia "List of X dishes", national cuisine articles). Then find, per dish, 1–3 recipe pages from reputable sites that publish schema.org `Recipe` JSON-LD. Output `world/sources/<iso2>.yaml` plus a global `world/sites.yaml` (allowed domains, rate limit).
    **Uniqueness:** a dish already on the site (any chapter) or already given to another country is dropped, and the next-ranked dish takes its place. That's why discovery collects ~130 candidates per country.
 2. **Distill locally** (Python, Mac). `recipe-scrapers` / JSON-LD extraction → a local LLM (mlx-lm, Qwen/Gemma) normalizes and rewrites the recipe in our own words → **halal gate rejects the whole recipe** on any haram ingredient (never substitutes) → `world/distilled/<iso2>/<id>.json` + `world/rejected.jsonl` with reasons. SQLite state, resumable.
 3. **Import.** A script converts the distilled JSON into `src/data/world/<iso2>.json` + `src/data/chapters/world.ts`. One chapter per country, ≤100 recipes, IDs `w-<iso2>-NNN`, chapterNumber 11+.
@@ -48,7 +48,7 @@ Drafted 2026-10-03 against `main @ f3fa9626` (1,881 recipes, chapters 1–10, 24
 3. **"Top 100 recipes" + "top 100 dishes".** Read these as **one ranked list per country, capped at 100** (the cap you set in step 3).
 4. **Content language.** The site's base text is Arabic. Should distilled recipes be written in Arabic (like every other chapter) with English as the first translation, or English-first? Recommended: author Arabic + English together at distillation time so the recipes show in both base languages immediately.
 5. **Push style.** You said "push to main". Earlier pipelines used a worktree → PR → squash-merge per batch, which keeps CI and history clean. Recommended: same PR flow, auto-merged.
-6. **Copyright/ToS.** Ingredient lists aren't copyrightable, but recipe text and photos are. The prompt rewrites every recipe in our own words, credits the source URL (`source.name/url/citation`, like the fah chapter), never copies photos, honours robots.txt, and skips sites whose terms forbid scraping (for example, TasteAtlas is OK for *ranking reference by hand* only, not for scraping).
+6. **Copyright/ToS.** Ingredient lists aren't copyrightable, but recipe text and photos are. The prompt rewrites every recipe in our own words, credits the source URL (`source.name/url/citation`, like the fah chapter), never copies photos, and skips sites whose terms forbid scraping (for example, TasteAtlas is OK for *ranking reference by hand* only, not for scraping).
 
 ---
 
@@ -80,7 +80,7 @@ HARD RULES
   both pass.
 - Prefer local compute (mlx-lm models already on this Mac, mflux for images). Do not run
   two GPU jobs at once (they OOM); check `ps` for mlx/mflux jobs before starting one.
-- Scraping etiquette: obey robots.txt, identify a User-Agent, ≥3 s between requests per
+- Scraping etiquette: identify a User-Agent, ≥3 s between requests per
   domain, cache every fetched page under world/cache/ so nothing is fetched twice, and stop
   and tell me on repeated 403/429 errors (no aggressive retries). Never download or reuse
   source photos.
@@ -127,7 +127,7 @@ STEP 1 — Source discovery (scripts/world/discover.py)
   that are inherently haram (e.g. pork-based national dishes) are dropped here with a log
   entry.
 - Per dish, find 1–3 recipe URLs on reputable sites that expose schema.org Recipe JSON-LD
-  (allowlist in world/sites.yaml with robots/ToS status; include strong regional sites per
+  (allowlist in world/sites.yaml with ToS status; include strong regional sites per
   cuisine, not only US sites). Use web search for discovery.
 - Output world/sources/<iso2>.yaml and a short report per country. Show me the pilot
   countries' lists before Step 2.
